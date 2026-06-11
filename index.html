@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金運暦 — 日照と日没のあいだ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--night:#14112b;--dusk:#3b2a52;--dawn:#ffb87a;--dawn-soft:#ffd9ad;--gold:#e3a93c;--gold-bright:#ffd470;--moon:#cbb6f0;--ink:#1a1530;--paper:#fbf4e6;--line:rgba(26,21,48,.14);--serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--sans:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:#ece2d0;color:#2a2320;line-height:1.7;min-height:100vh;overflow-x:hidden}
+  .wrap{max-width:540px;margin:0 auto;padding:0 20px 64px}
+  .sky{position:relative;margin:0 -20px;padding:38px 20px 18px;background:linear-gradient(180deg,#14112b 0%,#241a3c 22%,#2a2147 40%,#6b4a63 64%,#d98a55 84%,#ffb87a 100%);overflow:hidden}
+  .eyebrow{font-family:var(--serif);letter-spacing:.5em;font-size:12px;color:var(--gold-bright);text-align:center;text-indent:.5em;opacity:.9}
+  .title{font-family:var(--serif);font-weight:700;text-align:center;font-size:34px;letter-spacing:.08em;margin:6px 0 2px;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+  .subtitle{text-align:center;font-size:12.5px;color:var(--dawn-soft);letter-spacing:.16em;margin-bottom:8px}
+  .dial{display:block;width:100%;height:auto;margin:4px auto -6px;max-width:480px}
+  .panel{background:var(--paper);color:var(--ink);border:1px solid #e4d7bf;border-radius:4px;padding:22px 20px;margin-top:22px;box-shadow:0 18px 40px -20px rgba(0,0,0,.35)}
+  .panel .lead{font-family:var(--serif);font-size:15px;margin-bottom:14px;color:#33294e}
+  .field{display:flex;gap:10px;align-items:stretch}
+  input[type=date]{flex:1;font-family:var(--sans);font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink)}
+  .btn{font-family:var(--serif);font-weight:600;letter-spacing:.12em;background:var(--ink);color:var(--gold-bright);border:none;border-radius:3px;padding:0 18px;font-size:14px;cursor:pointer;white-space:nowrap;transition:transform .15s,background .2s}
+  .btn:hover{background:#2a2148}.btn:active{transform:translateY(1px)}.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  #result{margin-top:26px;display:none}#result.show{display:block;animation:rise .6s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .sign-row{display:flex;align-items:baseline;gap:12px;justify-content:center;margin-bottom:4px}
+  .sign-name{font-family:var(--serif);font-size:20px;color:#33244d;letter-spacing:.1em}
+  .sign-date{font-size:11.5px;color:#857359;letter-spacing:.1em}
+  .typebar{text-align:center;margin:6px 0 4px}
+  .typechip{display:inline-block;font-family:var(--serif);font-weight:600;font-size:13px;letter-spacing:.16em;padding:4px 16px;border-radius:2px}
+  .t-day{background:linear-gradient(90deg,#f6c150,#e3a93c);color:#3a2606}
+  .t-dusk{background:linear-gradient(90deg,#8a6abf,#3b2a52);color:var(--gold-bright);border:1px solid rgba(255,212,112,.4)}
+  .t-twin{background:linear-gradient(90deg,#e3a93c,#8a6abf);color:#fff}
+  .nanchu{text-align:center;font-size:13px;color:#4a3f31;letter-spacing:.1em;margin:8px 0 18px}
+  .nanchu b{font-family:var(--serif);color:#9a6510;font-size:15px}
+  .now-pill{text-align:center;margin:0 0 18px;font-size:12.5px;letter-spacing:.1em;color:#4a3f31}
+  .now-pill b{font-family:var(--serif);color:#9a6510}
+  .phase{border-radius:5px;padding:20px 20px 22px;margin-bottom:16px;position:relative}
+  .phase-day{background:var(--paper);color:var(--ink);border:1px solid #e4d7bf;box-shadow:0 14px 34px -22px rgba(0,0,0,.4)}
+  .phase-tag{display:inline-block;font-family:var(--serif);font-weight:600;font-size:12px;letter-spacing:.22em;padding:3px 12px;border-radius:2px;margin-bottom:12px}
+  .tag-day{background:linear-gradient(90deg,#f6c150,#e3a93c);color:#3a2606}
+  .tag-free{float:right;font-family:var(--sans);font-weight:700;font-size:10.5px;letter-spacing:.18em;color:#7a6a2e;border:1px solid #cdb878;border-radius:2px;padding:2px 8px;margin-top:2px}
+  .verse{font-family:var(--serif);font-size:17px;line-height:1.95;color:#241c3c;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+  .cell{background:var(--paper);padding:10px 12px}.cell .k{font-size:10.5px;letter-spacing:.16em;color:#8a7a55}.cell .v{font-family:var(--serif);font-size:15px;color:#241c3c;margin-top:2px}
+  .action{margin-top:14px;padding:12px 14px;border-left:3px solid var(--gold);background:#fdfaf1;font-size:13.5px;color:#3a2f1a}.action b{font-family:var(--serif)}
+  .phase-dusk{background:linear-gradient(165deg,#241a3c,#3b2a52);border:1px solid rgba(255,212,112,.22)}
+  .tag-dusk{background:linear-gradient(90deg,#6b4a8a,#3b2a52);color:var(--gold-bright)}
+  .tag-paid{float:right;font-family:var(--sans);font-weight:700;font-size:10.5px;letter-spacing:.18em;color:var(--gold-bright);border:1px solid rgba(255,212,112,.5);border-radius:2px;padding:2px 8px;margin-top:2px}
+  .dusk-theme{font-family:var(--serif);font-size:16px;color:var(--gold-bright);margin-bottom:10px;letter-spacing:.04em}
+  .blurred{filter:blur(5px);opacity:.55;user-select:none;font-family:var(--serif);font-size:15px;line-height:1.9;padding:6px 0}
+  .lock-cta{margin-top:14px;display:flex;flex-direction:column;gap:8px;background:rgba(0,0,0,.18);border-radius:4px;padding:14px}
+  .lock-cta .label{font-size:11.5px;letter-spacing:.14em;color:var(--dawn-soft)}
+  .note-btn{font-family:var(--serif);font-weight:600;letter-spacing:.1em;text-align:center;text-decoration:none;background:var(--gold-bright);color:#2a1d00;border-radius:3px;padding:11px;font-size:14px;transition:transform .15s}.note-btn:active{transform:translateY(1px)}
+  .foot{margin-top:20px;font-size:11px;line-height:1.8;color:#7c6f5a;text-align:center;letter-spacing:.04em;opacity:.85}
+
+  .datebtn{width:100%;font-family:var(--serif);font-size:18px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:3px;padding:13px;text-align:center;cursor:pointer}
+  .datebtn:active{transform:translateY(1px)}
+  .picker{margin-top:14px;border-top:1px solid #e4d7bf;padding-top:10px}
+  .wheel-head{display:flex;margin-bottom:2px}
+  .wheel-head span{flex:1;text-align:center;font-size:11px;letter-spacing:.2em;color:#9a8a6f}
+  .wheels{position:relative;display:flex;height:200px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 26%,#000 74%,transparent);mask-image:linear-gradient(180deg,transparent,#000 26%,#000 74%,transparent)}
+  .wheel{flex:1;height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;padding:80px 0;text-align:center;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .wheel::-webkit-scrollbar{display:none}
+  .wheel .item{height:40px;line-height:40px;scroll-snap-align:center;font-family:var(--serif);font-size:19px;color:#b3a384;transition:color .12s}
+  .wheel .item.on{color:#33244d;font-weight:700}
+  .wheel-band{position:absolute;left:6px;right:6px;top:80px;height:40px;pointer-events:none;border-top:1px solid #cdb878;border-bottom:1px solid #cdb878;background:rgba(227,169,60,.10);border-radius:4px}
+  .pick-ok{width:100%;height:46px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="sky">
+    <div class="eyebrow">金 運 暦</div>
+    <h1 class="title">日照と日没のあいだ</h1>
+    <p class="subtitle">陽の側に満ちる人も、月の側に満ちる人もいる</p>
+    <svg class="dial" id="dial" viewBox="0 0 480 214" role="img" aria-label="今日の金運の運行"></svg>
+  </header>
+  <section class="panel">
+    <p class="lead">生まれた日を入れると、あなたの金運タイプと<br>今日の「昇り方」を読みます。</p>
+    <button class="datebtn" id="dateDisplay" type="button" aria-haspopup="true">1995年7月14日</button><div class="picker" id="picker" hidden><div class="wheel-head"><span>年</span><span>月</span><span>日</span></div><div class="wheels"><div class="wheel" id="wy"></div><div class="wheel" id="wm"></div><div class="wheel" id="wd"></div><div class="wheel-band"></div></div><button class="btn pick-ok" id="pickOk" type="button">この日で視る</button></div>
+  </section>
+  <section id="result" aria-live="polite"></section>
+</div>
+<script>
+/* 金運暦 prototype — 実行時にAIを呼ばない。事前生成ライブラリ(星座12×タイプ3)を生年月日×当日で決定論的に引く。 */
+const SIGNS=[{n:"山羊座",d:"12/22–1/19"},{n:"水瓶座",d:"1/20–2/18"},{n:"魚座",d:"2/19–3/20"},{n:"牡羊座",d:"3/21–4/19"},{n:"牡牛座",d:"4/20–5/20"},{n:"双子座",d:"5/21–6/21"},{n:"蟹座",d:"6/22–7/22"},{n:"獅子座",d:"7/23–8/22"},{n:"乙女座",d:"8/23–9/22"},{n:"天秤座",d:"9/23–10/23"},{n:"蠍座",d:"10/24–11/22"},{n:"射手座",d:"11/23–12/21"}];
+function signOf(m,d){const b=[[1,20],[2,19],[3,21],[4,20],[5,21],[6,22],[7,23],[8,23],[9,23],[10,24],[11,23],[12,22]];for(let i=0;i<12;i++){const[bm,bd]=b[i];if(m===bm&&d>=bd)return SIGNS[(i+1)%12];}for(let i=0;i<12;i++){if(b[i][0]===m)return SIGNS[i];}return SIGNS[0];}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function pick(a,s){s=Math.abs(s|0);return a[((s%a.length)+a.length)%a.length];}
+
+/* ===== 事前生成ライブラリ：星座 × タイプ ===== */
+const LIB={
+"牡羊座":{day:["牡羊の火は朝いちばんに燃える。今日は最初の一手が金を呼ぶ。","誰よりも早く動く日。出遅れなければ、午前のうちに流れを掴む。","勢いがそのまま実入りになる一日。考えるより先に、まず始めよ。","先陣の星。今日は人の半歩前を行くほど金運が乗る。"],dusk:["牡羊の火は夜にも消えない。灯ともる頃の即断が勝負を分ける。","昼に温めた勢いを夜に放つ日。陽が落ちてからが本番。","夜の一番槍が当たる日。迷う暇があれば、先に動いた者が得をする。","静かな夜こそ、あなたの火が際立つ。今日の金は月の側にある。"],twin:["朝の勢いと夜の決断、二度の火がある日。どちらの炎も金に変わる。","牡羊の今日は二段ロケット。昼に点火し、夜にもう一度噴かす。"]},
+"牡牛座":{day:["牡牛の金運は、こつこつ積む昼に満ちる。急がず、確かめながら。","五感が冴える日。良いものに触れるほど、財布の巡りも良くなる。","今日は堅実が最強。手堅い一歩が、月末のあなたを助ける。","蓄えの星。午前の小さな節約が、思わぬ余裕を連れてくる。"],dusk:["牡牛の豊かさは、夜にゆっくり満ちる。慌てず夜を味方にせよ。","灯の下で味わう時間が金運を温める。今日の実りは陽が落ちてから。","夜に強い地の星。腰を据えた夜の判断が、確かな実入りを生む。","一日の終わりに整えるほど運が乗る。夜こそあなたの稼ぎ時。"],twin:["昼に種、夜に実り。牡牛の今日は二度、地が潤う。","朝の堅実と夜の余裕、二つの山を着実に踏もう。"]},
+"双子座":{day:["双子の金は、言葉に乗ってやってくる。午前の会話に種がある。","情報が金に変わる日。耳に入った話を、軽やかに拾え。","フットワークが冴える昼。動くほど巡り合わせが増えていく。","今日は二つの選択肢が来る。明るいほうを、迷わず選べ。"],dusk:["双子の機転は、夜にこそ閃く。灯ともる頃の一言が流れを変える。","夜の会話に金運が宿る日。陽が落ちてからの縁を大切に。","風の星は夜更けに軽くなる。今日の勝負は月の時間にある。","夜にやり取りするほど運が回る。あなたの時間は陽の外にある。"],twin:["昼の情報と夜の閃き、二度の風が吹く日。どちらも金に変えよ。","朝に拾い、夜に活かす。双子の今日は二段構えで巡る。"]},
+"蟹座":{day:["蟹の金運は、足元から満ちる。午前に住まいを整えると流れが良い。","守りが攻めになる日。身近を大事にするほど、巡りが温まる。","直感が冴える昼。最初に「いいな」と思ったほうが正解。","今日は人の役に立つほど金が回る。小さな親切が種になる。"],dusk:["蟹の情は、夜に深く満ちる。灯の下のひとときが運を呼ぶ。","夜に守りを固めるほど強い日。陽が落ちてからが安心の時間。","水の星は月に呼応する。今日のあなたの金運は、夜に満ちる。","夜のあたたかな時間が、明日の実入りを準備する。"],twin:["昼の支度と夜の安らぎ、二度満ちる日。どちらも疎かにするな。","朝に整え、夜に潤う。蟹の今日は二つの満ち潮が来る。"]},
+"獅子座":{day:["獅子の金運は、陽のもとで輝く。今日は堂々と前に出るほど乗る。","注目が金を呼ぶ日。隠れず、あなたの華を見せて回れ。","中心に立つほど巡りが良い昼。遠慮は今日に限り無用。","誇りを持った一手が実を結ぶ。胸を張れる選択を午前に。"],dusk:["獅子の輝きは、夜にこそ際立つ。灯の下で主役になる日。","夜の舞台に金運が乗る。陽が落ちてからがあなたの時間。","月明かりでも獅子は光る。今日の勝負どころは夜にある。","夜に人を照らすほど運が返る。あなたの華は夜更けに咲く。"],twin:["昼の喝采と夜の輝き、二度光る日。どちらの舞台も主役で。","朝に名を上げ、夜にもう一度。獅子の今日は二幕仕立て。"]},
+"乙女座":{day:["乙女の金運は、整えた先に満ちる。午前の片づけが流れを呼ぶ。","細部に金が宿る日。見落としを一つ拾えば、巡りが変わる。","実務が冴える昼。やるべきことを淡々と片づけるほど乗る。","今日は分析が味方。数字を一度見直すと、無駄が利益に変わる。"],dusk:["乙女の精度は、静かな夜に上がる。灯の下の見直しが効く。","夜に整えるほど明日が軽い日。陽が落ちてからが手の動く時間。","地の星は夜更けに冷静になる。今日の判断は月の時間に委ねよ。","夜のひと手間が、確かな実りを準備する。あなたの時間は夜にある。"],twin:["昼に整え、夜に磨く。乙女の今日は二度、精度が上がる。","朝の段取りと夜の見直し、二つの山を丁寧に踏もう。"]},
+"天秤座":{day:["天秤の金運は、人との間に生まれる。午前の縁を大切に。","釣り合いが整う日。公平な一手が、巡り巡って金を呼ぶ。","美しいものに触れるほど運が乗る昼。整った場所へ足を運べ。","今日は誰かと組むほど得をする。一人で抱えず、分け合え。"],dusk:["天秤の均衡は、夜に美しく整う。灯の下の語らいが金を呼ぶ。","夜の社交に運が宿る日。陽が落ちてからの縁が流れを変える。","風の星は夜に軽やかになる。今日のあなたの時間は月の側に。","夜に人と釣り合うほど運が回る。あなたの稼ぎ時は陽の外にある。"],twin:["昼の縁と夜の語らい、二度結ばれる日。どちらの出会いも金に。","朝に整え、夜に結ぶ。天秤の今日は二つの均衡が来る。"]},
+"蠍座":{day:["蠍の金運は、一点集中で満ちる。午前にひとつだけ深く掘れ。","今日は手放すほど入る日。古いものを一つ、昼のうちに整理せよ。","静かな集中が金を生む昼。雑音を断てば、流れが見えてくる。","再生の星。終わらせた先に、新しい実りの入り口がある。"],dusk:["蠍の深さは、夜にこそ底光りする。灯を落とした先に答えがある。","夜の集中が勝負を決める日。陽が落ちてからが、あなたの本領。","水の星は闇に強い。今日のあなたの金運は、夜に深く満ちる。","夜に一つを極めるほど運が乗る。あなたの時間は月の側にある。"],twin:["昼に手放し、夜に深める。蠍の今日は二度、底から満ちる。","朝の整理と夜の集中、二つの淵を恐れず潜れ。"]},
+"射手座":{day:["射手の金運は、遠くへ向かう昼に満ちる。一歩遠くへ踏み出せ。","楽天が味方の日。明るく構えるほど、巡り合わせが寄ってくる。","挑戦が金に変わる昼。やってみたかった一手を、午前に放て。","今日は的を絞れば当たる。狙いを一つに定めて矢を放て。"],dusk:["射手の矢は、夜にも遠くまで届く。灯ともる頃の挑戦が当たる。","夜の冒険に運が宿る日。陽が落ちてからの一歩が流れを変える。","火の星は夜空に映える。今日の勝負どころは月の時間にある。","夜に遠くを見るほど運が乗る。あなたの的は陽の外にある。"],twin:["昼の一歩と夜の一矢、二度狙える日。どちらの的も逃すな。","朝に踏み出し、夜にもう一度。射手の今日は二本の矢を持つ。"]},
+"山羊座":{day:["山羊の金運は、積み上げる昼に満ちる。今日の一段が未来を支える。","責任を果たすほど金が回る日。引き受けた仕事が信用に変わる。","長期の視点が冴える昼。目先より、半年先のための一手を。","今日は地道が最短距離。確かな一歩を、午前に刻め。"],dusk:["山羊の歩みは、夜にも止まらない。灯の下の一段が明日を高くする。","夜に積むほど確かな日。陽が落ちてからが、あなたの仕事の時間。","地の星は夜更けに揺るがない。今日の判断は月の時間に委ねよ。","夜のひと積みが、長い実りを準備する。あなたの時間は夜にある。"],twin:["昼に築き、夜に固める。山羊の今日は二度、土台が上がる。","朝の一段と夜の一段、二つを着実に積み上げよ。"]},
+"水瓶座":{day:["水瓶の金運は、人と違う道に満ちる。今日は独自の一手が当たる。","俯瞰が冴える昼。一歩引いて全体を見ると、金の流れが見える。","ひらめきが金になる日。常識の外の発想を、午前に試せ。","今日は群れないほど得をする。あなたの「変」が価値になる。"],dusk:["水瓶の発想は、静かな夜に冴える。灯の下の閃きが流れを変える。","夜の独創に運が宿る日。陽が落ちてからが、あなたの実験の時間。","風の星は夜に自由になる。今日のあなたの金運は、月の側にある。","夜に人と違う道を行くほど運が乗る。あなたの時間は陽の外に。"],twin:["昼の俯瞰と夜の閃き、二度ひらめく日。どちらの発想も金に。","朝に見渡し、夜に試す。水瓶の今日は二段の実験が進む。"]},
+"魚座":{day:["魚の金運は、直感に満ちる昼。最初に感じたほうへ、素直に進め。","やさしさが金に変わる日。誰かを思う一手が、巡って返ってくる。","夢に近づく昼。心が惹かれるほうへ、午前のうちに半歩。","今日は流れに乗るほど良い。逆らわず、水のように進め。"],dusk:["魚の直感は、夜にこそ澄む。灯を落とした静けさに答えがある。","夜のやさしさに運が宿る日。陽が落ちてからの縁が流れを変える。","水の星は月に溶ける。今日のあなたの金運は、夜に満ちる。","夜に心を澄ますほど運が乗る。あなたの時間は月の側にある。"],twin:["昼の直感と夜の澄んだ心、二度満ちる日。どちらの流れも信じよ。","朝に感じ、夜に澄ます。魚の今日は二つの満ち潮が来る。"]}
+};
+
+const DAY_ACTION=["午前中に、後回しの連絡を一本だけ返す。","今日の最初の一杯は、いつもより少し良いものを。","財布のレシートを一度すべて出して、空気を入れ替える。","通勤路を一本だけ変えてみる。新しい角に種がある。","昼までに「やる」と決めたことをひとつ完了させる。","誰かの仕事を、見返りを考えず一つ手伝う。","使っていない小銭を、今日のうちに役立つ形に変える。","机の上を、午前のうちに一面だけ片づける。","今日会う人に、先に小さく与えてみる。","気になっていた支払いを一つ、昼のうちに片づける。","鞄の中の要らない紙を、一枚だけ捨てる。","朝、窓を開けて部屋の空気を入れ替える。"];
+const DUSK_ACTION_FREE=["日が傾く前に、夜の自分のために机をひとつ片づける。","夕方、温かい飲み物で一度呼吸を整えてから動く。","陽のあるうちに、夜にやることを一行だけメモする。","夕暮れに、今日できたことを一つ書き出す。","灯をともす前に、財布を一度軽くする。","夕方の散歩で、明日の入り口を思い描く。","日没前に、明日の最初の一手を決めておく。"];
+const COLORS=["山吹色","若草色","白磁色","藍鼠","琥珀色","曙色","萌黄","群青","紫紺","金茶"];
+const ITEMS=["木製の小物","白い封筒","柑橘の香り","手書きのメモ","古い硬貨","観葉植物","塩ひとつまみ","鈴の音","銀の飾り","蜜蝋"];
+const DUSK_PAID={
+ day:{theme:["守りの夜 ―― 明日の南中を上げる仕込み","傾いた陽が照らす、今日の使いどころ","日没後に整える、金運の通り道","昼に満ちた運を、こぼさず夜へ渡す","明日のあなたへの、夜の三つの置き手紙"],
+      tease:["日中に満ちた運を、夜にどう逃さず保つか。鍵は","今日の出費の締め方ひとつで、明日の入りが変わります。境目は","昼の勢いを翌朝へ橋渡しする、寝る前のひと手は","明日の金運の南中を高くする夜の仕込みは"]},
+ dusk:{theme:["本番の夜 ―― あなたの金運が南中する時間","灯がともってからの三手","夜が深まるほど冴える、今日の勝負どころ","夜職・夜勤のあなたへ、追い風を掴む夜","月の側で稼ぐ、今夜だけの流れ"],
+      tease:["あなたの夜の南中は今夜◯◯時。そこで取るべき一手は","人が休む時間こそ動きどき。今夜あなたが掴むべき流れは","夜職・夜勤のあなたへ。今日の追い風を最大化する具体策は","灯ともる頃に訪れる分かれ道。右を選ぶ条件は"]},
+ twin:{theme:["二度目の山の取り方 ―― 夜の刈り取り","昼にまいた種を、月のもとで収穫する","二つの山を一日で活かしきる夜の段取り"],
+      tease:["昼の山は序章。本命は夜の二度目の山にあります。タイミングは","朝にまいた種を夜に刈り取る手順は","二度満ちる今日を取りこぼさない夜の一手は"]}
+};
+
+const DAY_START=300,DAY_END=1740,SUNSET=1080;
+function curve(min,peaks){let v=40;for(const p of peaks){v+=p.amp*Math.exp(-Math.pow(min-p.t,2)/(2*200*200));}return Math.max(0,Math.min(100,v));}
+function fmt(min){min=((min%1440)+1440)%1440;const h=Math.floor(min/60),m=min%60;return h+":"+String(m).padStart(2,'0');}
+function drawDial(peaks,nowMin){
+  const W=480,baseY=158,padX=26;const x=m=>padX+((m-DAY_START)/(DAY_END-DAY_START))*(W-2*padX);const y=v=>baseY-(v/100)*120;
+  let pts=[];for(let m=DAY_START;m<=DAY_END;m+=18)pts.push([x(m),y(curve(m,peaks))]);
+  const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const sx=x(SUNSET);const nm=Math.max(DAY_START,Math.min(DAY_END,nowMin));const nx=x(nm),ny=y(curve(nm,peaks));
+  let pm='';peaks.forEach(p=>{const px=x(p.t),py=y(curve(p.t,peaks)),night=p.t>=SUNSET;pm+=`<circle cx="${px}" cy="${py}" r="5.2" fill="${night?'#efe2ff':'#fff5d6'}"/><circle cx="${px}" cy="${py}" r="10" fill="none" stroke="${night?'#cbb6f0':'#ffd470'}" stroke-width="1" opacity=".6"/><text x="${px}" y="${py-14}" fill="${night?'#d9c7f5':'#ffe39a'}" font-size="10.5" text-anchor="middle" font-family="serif">${night?'夜の南中':'金運の南中'}</text>`;});
+  document.getElementById('dial').innerHTML=`<defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe39a"/><stop offset=".55" stop-color="#ffd470"/><stop offset=".75" stop-color="#c79de8"/><stop offset="1" stop-color="#9d7fd6"/></linearGradient><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd470" stop-opacity=".4"/><stop offset="1" stop-color="#e3a93c" stop-opacity="0"/></linearGradient></defs><rect x="${sx}" y="20" width="${W-padX-sx}" height="${baseY-20}" fill="#1a1338" opacity=".35"/><line x1="${padX}" y1="${baseY}" x2="${W-padX}" y2="${baseY}" stroke="rgba(255,255,255,.28)"/><line x1="${sx}" y1="26" x2="${sx}" y2="${baseY}" stroke="rgba(255,255,255,.35)" stroke-dasharray="2 4"/><circle cx="${x(540)}" cy="40" r="9" fill="#ffe6a8" opacity=".9"/><path d="M ${x(1500)+6} 38 a 8 8 0 1 1 -5 -13 a 9.5 9.5 0 1 0 5 13 z" fill="#e6dcff" opacity=".85"/><path d="M ${x(DAY_START)} ${baseY} ${pts.map(p=>'L '+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ')} L ${x(DAY_END)} ${baseY} Z" fill="url(#ga)"/><path d="${path}" fill="none" stroke="url(#gl)" stroke-width="2.4" stroke-linecap="round"/>${pm}<circle cx="${nx}" cy="${ny}" r="4" fill="#fff"/><text x="${nx}" y="${baseY+18}" fill="#fff" font-size="10.5" text-anchor="middle" opacity=".9">今</text><text x="${padX}" y="${baseY+18}" fill="rgba(255,255,255,.7)" font-size="10" text-anchor="middle">日の出</text><text x="${sx}" y="${baseY+18}" fill="rgba(255,255,255,.7)" font-size="10" text-anchor="middle">日没</text><text x="${(padX+sx)/2}" y="${baseY+34}" fill="#ffd470" font-size="10.5" text-anchor="middle" font-family="serif" letter-spacing="2">日照</text><text x="${(sx+W-padX)/2}" y="${baseY+34}" fill="#c8a8e8" font-size="10.5" text-anchor="middle" font-family="serif" letter-spacing="2">日没</text>`;
+}
+function render(){
+  const M=sel.M,D=sel.D;const t=new Date();const tk=`${t.getFullYear()}-${t.getMonth()+1}-${t.getDate()}`;
+  const seed=hash(`${M}/${D}|${tk}`);const sign=signOf(M,D);
+  const amp=44+(seed>>>3)%16;const dayPeak=600+seed%330;const nightPeak=1200+(seed>>>9)%360;const roll=seed%100;
+  let type,peaks,typeLabel,typeClass;
+  if(roll<46){type='day';peaks=[{t:dayPeak,amp}];typeLabel='日照型 ・ 陽に満ちる';typeClass='t-day';}
+  else if(roll<92){type='dusk';peaks=[{t:nightPeak,amp}];typeLabel='日没型 ・ 月に満ちる';typeClass='t-dusk';}
+  else{type='twin';peaks=[{t:dayPeak,amp:amp*0.82},{t:nightPeak,amp:amp*0.82}];typeLabel='二峰型 ・ 二度満ちる';typeClass='t-twin';}
+  const verse=pick(LIB[sign.n][type],seed);
+  let rawNow=t.getHours()*60+t.getMinutes();let nowMapped=rawNow<DAY_START?rawNow+1440:rawNow;
+  drawDial(peaks,nowMapped);
+  const isDayPhase=(rawNow>=DAY_START&&rawNow<SUNSET);
+  const score=Math.round(curve(Math.min(nowMapped,DAY_END),peaks));
+  const action=type==='dusk'?pick(DUSK_ACTION_FREE,seed>>>2):pick(DAY_ACTION,seed>>>2);
+  const color=pick(COLORS,seed>>>5),item=pick(ITEMS,seed>>>7),luckNum=(seed%8)+1;
+  const peakLabel=type==='twin'?`${fmt(dayPeak)} と ${fmt(nightPeak)}`:(type==='dusk'?fmt(nightPeak):fmt(dayPeak));
+  const paid=DUSK_PAID[type];const duskTheme=pick(paid.theme,seed>>>4);const duskTease=pick(paid.tease,seed>>>6);
+  document.getElementById('result').innerHTML=`
+    <div class="sign-row"><span class="sign-name">${sign.n}</span><span class="sign-date">${sign.d}</span></div>
+    <div class="typebar"><span class="typechip ${typeClass}">${typeLabel}</span></div>
+    <p class="nanchu">今日の金運の南中 <b>${peakLabel}</b> ／ ただ今の金運 <b>${score}</b></p>
+    <p class="now-pill">いまは <b>${isDayPhase?'日照（陽の刻）':'日没（月の刻）'}</b> の時間帯です</p>
+    <div class="phase phase-day"><span class="phase-tag tag-day">日 照 金 運</span><span class="tag-free">FREE ・ 全文</span>
+      <p class="verse">${verse}</p>
+      <div class="grid"><div class="cell"><div class="k">ラッキーカラー</div><div class="v">${color}</div></div><div class="cell"><div class="k">ラッキーアイテム</div><div class="v">${item}</div></div><div class="cell"><div class="k">金運数</div><div class="v">${luckNum}</div></div><div class="cell"><div class="k">最も上がる時刻</div><div class="v">${peakLabel}</div></div></div>
+      <div class="action"><b>今日の一手：</b>${action}</div></div>
+    <div class="phase phase-dusk"><span class="phase-tag tag-dusk">日 没 金 運</span><span class="tag-paid">note ・ 続き</span>
+      <p class="dusk-theme">${duskTheme}</p>
+      <p class="blurred">${duskTease}、●●を●●すること。${type==='dusk'?'夜に満ちるあなたは、この時間の動き方ひとつで実入りが変わります。':'今日の運を翌日へ橋渡しする鍵は、'}今夜の……</p>
+      <div class="lock-cta"><span class="label">${type==='dusk'?'あなたは日没型。本番の夜の読みは note で公開中':'日没金運（夜の上乗せ）は note で公開中'}</span><a class="note-btn" href="#" onclick="return false;">続きを読む（note）</a></div></div>
+    <p class="foot">金運暦はエンタメとしてお楽しみいただくものです。<br>不安を煽る設計はしていません。陽の人にも、月の人にも、巡りのよい一日を。</p>`;
+  document.getElementById('result').classList.add('show');
+}
+/* ===== 年月日 ホイールピッカー（自作・外部依存なし） ===== */
+const ITEM=40;const _now=new Date(),Y0=_now.getFullYear();
+const years=[];for(let y=1925;y<=Y0;y++)years.push(y);
+const months=[];for(let m=1;m<=12;m++)months.push(m);
+const sel={Y:1995,M:7,D:14};
+const wy=document.getElementById('wy'),wm=document.getElementById('wm'),wd=document.getElementById('wd');
+const picker=document.getElementById('picker'),disp=document.getElementById('dateDisplay');
+function daysIn(y,m){return new Date(y,m,0).getDate();}
+function fill(el,arr){el.innerHTML=arr.map(v=>'<div class="item">'+v+'</div>').join('');}
+function buildDays(){const n=daysIn(sel.Y,sel.M),a=[];for(let d=1;d<=n;d++)a.push(d);fill(wd,a);if(sel.D>n)sel.D=n;}
+function setScroll(el,i){el.scrollTop=i*ITEM;}
+function readIdx(el){return Math.max(0,Math.round(el.scrollTop/ITEM));}
+function markOn(el){const i=readIdx(el),c=el.children;for(let k=0;k<c.length;k++)c[k].classList.toggle('on',k===i);}
+function updateDisp(){disp.textContent=sel.Y+'年'+sel.M+'月'+sel.D+'日';}
+function openPicker(){picker.hidden=false;fill(wy,years);fill(wm,months);buildDays();requestAnimationFrame(function(){setScroll(wy,years.indexOf(sel.Y));setScroll(wm,months.indexOf(sel.M));setScroll(wd,sel.D-1);markOn(wy);markOn(wm);markOn(wd);});}
+function settle(el,cb){let t;el.addEventListener('scroll',function(){markOn(el);clearTimeout(t);t=setTimeout(cb,110);});}
+function rebuildDays(){const keep=sel.D;buildDays();requestAnimationFrame(function(){const n=daysIn(sel.Y,sel.M);setScroll(wd,Math.min(keep,n)-1);markOn(wd);});updateDisp();}
+settle(wy,function(){sel.Y=years[readIdx(wy)];rebuildDays();});
+settle(wm,function(){sel.M=months[readIdx(wm)];rebuildDays();});
+settle(wd,function(){sel.D=readIdx(wd)+1;updateDisp();});
+disp.addEventListener('click',function(){if(picker.hidden)openPicker();else picker.hidden=true;});
+document.getElementById('pickOk').addEventListener('click',function(){sel.Y=years[readIdx(wy)];sel.M=months[readIdx(wm)];sel.D=Math.min(readIdx(wd)+1,daysIn(sel.Y,sel.M));updateDisp();picker.hidden=true;render();});
+updateDisp();render();
+</script>
+</body>
+</html>
